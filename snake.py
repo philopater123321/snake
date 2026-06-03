@@ -31,5 +31,16 @@ window_y = int((screen_height/2) - (window_height/2))
 
 window.geometry(f"{window_width}x{window_height}+{window_x}+{window_y}")
 
+snake = Tile(TILE_SIZE * 5, TILE_SIZE *5)
+food = Tile(TILE_SIZE * 10 , TILE_SIZE * 10)
+
+velocityX = 0
+velocityY = 0
+
+snake_body = []
+game_over = False
+
+score = 0
+
 
 window.mainloop()
