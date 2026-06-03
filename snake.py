@@ -43,4 +43,23 @@ game_over = False
 score = 0
 
 
+def change_direction(event):
+    global velocityX, velocityY, game_over
+    if (game_over):
+        return
+    
+    if (event.keysym == "Up" and velocityY != 1):
+        velocityY = -1
+        velocityX = 0
+    elif (event.keysym == "Down" and velocityY != -1):
+        velocityY = 1
+        velocityX = 0
+    elif (event.keysym == "Right" and velocityX != -1):
+        velocityX = 1
+        velocityY = 0
+    elif (event.keysym == "Left" and velocityX != 1):
+        velocityX = -1
+        velocityY = 0
+
+
 window.mainloop()
