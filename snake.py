@@ -9,7 +9,7 @@ WINDOW_WIDTH = COLS * TILE_SIZE
 WINDOW_HEIGHT = ROWS * TILE_SIZE
 
 class Tile:
-    def __init__ (x, y, self):
+    def __init__ (self, x, y):
         self.x = x
         self.y = y
 
@@ -31,6 +31,13 @@ window_y = int((screen_height/2) - (window_height/2))
 
 window.geometry(f"{window_width}x{window_height}+{window_x}+{window_y}")
 
+try:
+    with open("highscore.txt", "r") as f:
+        high_score = int(f.read())
+except:
+    high_score = 0
+
+
 snake = Tile(TILE_SIZE * 5, TILE_SIZE *5)
 food = Tile(TILE_SIZE * 10 , TILE_SIZE * 10)
 
@@ -39,9 +46,8 @@ velocityY = 0
 
 snake_body = []
 game_over = False
-
 score = 0
-
+restart_btn_window = None
 
 def change_direction(event):
     global velocityX, velocityY, game_over
@@ -60,6 +66,7 @@ def change_direction(event):
     elif (event.keysym == "Left" and velocityX != 1):
         velocityX = -1
         velocityY = 0
+
 
 def move():
     global snake, food, snake_body, game_over, score
@@ -95,9 +102,26 @@ def move():
     snake.x += velocityX * TILE_SIZE
     snake.y += velocityY * TILE_SIZE
 
+def reset_game():
+    global snake, food, snake_body, velocityX, velocityY, game_over, restart_btn_window, score
+
+    snake = Tile(TILE_SIZE * 5, TILE_SIZE *5)
+    food = Tile(TILE_SIZE * 10, TILE_SIZE * 10)
+    snake_body = []
+    velocityX = 0
+    velocityY = 0
+    score = 0
+    game_over = False
+
+    if restart_btn_window is not None:
+        canvas.delete(restart_btn_window)
+        restart_btn_window = None
+
+    window.focus_set()
+    draw()
 
 def draw():
-    global snake, food, snake_body, game_over, score
+    global snake, food, snake_body, game_over, score, restart_btn_window, high_score
     move()
 
     canvas.delete("all")
@@ -110,13 +134,24 @@ def draw():
         canvas.create_rectangle(tile.x, tile.y, tile.x + TILE_SIZE, tile.y + TILE_SIZE, fill ='lime green')
 
     if (game_over):
-        canvas.create_text(WINDOW_WIDTH /2, WINDOW_HEIGHT / 2, font = 'Arial 20', text = f"Game Over: {score}", fill = "white")
+        if score > high_score:
+            high_score = score
+            with open("highscore.txt", "w") as f:
+                f.write(str(high_score))
+            
+        canvas.create_text(WINDOW_WIDTH /2, WINDOW_HEIGHT / 2 - 30, font = 'Arial 20', text = f"Game Over: {score}", fill = "white")
+        canvas.create_text(WINDOW_WIDTH/2, WINDOW_HEIGHT/2 + 10, font = 'Arial 14', text = f"High Score: {high_score}", fill = "yellow")
+
+        if restart_btn_window is None:
+            restart_btn = tkinter.Button(window, text="Restart Game", font='Arial 14', command=reset_game, cursor="hand2")
+            restart_btn_window = canvas.create_window(WINDOW_WIDTH /2, WINDOW_HEIGHT/2 +60, window = restart_btn)
     else:
-        canvas.create_text(30, 20, font= 'Arial 10', text= f"Score: {score}", fill= "white")
-
-    window.after(100, draw)
-
-
+        canvas.create_text(40, 20, font= 'Arial 10', text= f"Score: {score}", fill= "white")
+        canvas.create_text(WINDOW_WIDTH-50, 20, font='Arial 10', text=f"High Score: {high_score}", fill="yellow")
+        window.after(150, draw)
 
 
+
+draw()
+window.bind("<KeyRelease>", change_direction)
 window.mainloop()
